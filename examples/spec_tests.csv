@@ -1,0 +1,4 @@
+load_const,3,394
+read_mem,6,4,70
+write_mem,0,972
+ashr,2,4,50
