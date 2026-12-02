@@ -103,6 +103,23 @@ def execute_write_mem(
     )
 
 
+def execute_ashr(
+    regs: List[int], memory: bytearray, fields: List[int]
+) -> None:
+    """Execute ashr instruction (arithmetic shift right)."""
+    reg_b = fields[0]
+    reg_c = fields[1]
+    offset_d = fields[2]
+    addr = regs[reg_b] + offset_d
+    shift_val = int.from_bytes(
+        memory[addr : addr + 4], byteorder="little", signed=True
+    )
+    operand = regs[reg_c]
+    if shift_val < 0:
+        shift_val = 0
+    regs[reg_c] = operand >> shift_val
+
+
 def execute_step(
     regs: List[int], memory: bytearray, pc: int
 ) -> Tuple[int, bool]:
@@ -116,6 +133,8 @@ def execute_step(
         execute_read_mem(regs, memory, fields)
     elif opcode == OP_WRITE_MEM:
         execute_write_mem(regs, memory, fields)
+    elif opcode == OP_ASHR:
+        execute_ashr(regs, memory, fields)
     else:
         raise ValueError(f"Unhandled opcode {opcode} during execution")
     return pc + inst_len, True

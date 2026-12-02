@@ -1,0 +1,10 @@
+load_const,1,64
+write_mem,1,100
+load_const,2,3
+write_mem,2,104
+load_const,3,100
+read_mem,1,3,0
+load_const,3,104
+read_mem,2,3,0
+ashr,3,1,0
+write_mem,1,108

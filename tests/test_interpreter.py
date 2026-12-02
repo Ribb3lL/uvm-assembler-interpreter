@@ -1,4 +1,4 @@
-"""Tests for interpreter module Stage 3."""
+"""Tests for interpreter module Stage 3 & Stage 4."""
 
 import xml.etree.ElementTree as ET
 from src.assembler import parse_csv_to_ir, assemble_program
@@ -15,11 +15,30 @@ def test_interpreter_copy_array(tmp_path) -> None:
     run_interpreter(memory)
 
     xml_file = tmp_path / "memory_dump.xml"
-    save_memory_xml(memory, str(xml_file), 300, 310)
+    save_memory_xml(memory, str(xml_file), 200, 210)
 
     tree = ET.parse(xml_file)
     root = tree.getroot()
     cells = {int(c.get("address")): c.text for c in root.findall("cell")}
 
-    assert int(cells[300], 16) == 123
-    assert int(cells[304], 16) == 123
+    assert int(cells[200], 16) == 123
+    assert int(cells[204], 16) == 123
+
+
+def test_interpreter_ashr(tmp_path) -> None:
+    """Test running ashr program and verifying arithmetic shift right."""
+    ir_list = parse_csv_to_ir("examples/test_ashr.csv")
+    binary_code = assemble_program(ir_list)
+
+    regs, memory = init_uvm()
+    memory[: len(binary_code)] = binary_code
+    run_interpreter(memory)
+
+    xml_file = tmp_path / "memory_ashr.xml"
+    save_memory_xml(memory, str(xml_file), 108, 112)
+
+    tree = ET.parse(xml_file)
+    root = tree.getroot()
+    cells = {int(c.get("address")): c.text for c in root.findall("cell")}
+
+    assert int(cells[108], 16) == 8
