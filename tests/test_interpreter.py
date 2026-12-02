@@ -1,0 +1,25 @@
+"""Tests for interpreter module Stage 3."""
+
+import xml.etree.ElementTree as ET
+from src.assembler import parse_csv_to_ir, assemble_program
+from src.interpreter import init_uvm, run_interpreter, save_memory_xml
+
+
+def test_interpreter_copy_array(tmp_path) -> None:
+    """Test running copy_array program and verifying memory dump."""
+    ir_list = parse_csv_to_ir("examples/copy_array.csv")
+    binary_code = assemble_program(ir_list)
+
+    regs, memory = init_uvm()
+    memory[: len(binary_code)] = binary_code
+    run_interpreter(memory)
+
+    xml_file = tmp_path / "memory_dump.xml"
+    save_memory_xml(memory, str(xml_file), 300, 310)
+
+    tree = ET.parse(xml_file)
+    root = tree.getroot()
+    cells = {int(c.get("address")): c.text for c in root.findall("cell")}
+
+    assert int(cells[300], 16) == 123
+    assert int(cells[304], 16) == 123
