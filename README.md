@@ -22,5 +22,14 @@ pytest tests/
 ```
 
 ## 4. Примеры использования
-Примеры программ на языке ассемблера расположены в директории `examples/`.
-Пример ассемблирования и запуска интерпретатора описан в документации соответствующих модулей.
+Примеры программ на языке ассемблера расположены в директории `examples/`:
+- `examples/copy_array.csv` — копирование данных в памяти.
+- `examples/test_ashr.csv` — проверка арифметического сдвига вправо.
+- `examples/vector_ashr.csv` — поэлементный арифметический сдвиг векторов.
+- `examples/example_1.csv`, `examples/example_2.csv`, `examples/example_3.csv` — дополнительные примеры вычислений.
+
+Запуск ассемблера и интерпретатора:
+```bash
+python src/assembler.py examples/spec_tests.csv program.bin --test
+python src/interpreter.py program.bin memory.xml
+```

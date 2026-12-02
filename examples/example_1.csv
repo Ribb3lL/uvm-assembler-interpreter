@@ -1,0 +1,4 @@
+load_const,0,10
+load_const,1,20
+write_mem,0,300
+write_mem,1,304
