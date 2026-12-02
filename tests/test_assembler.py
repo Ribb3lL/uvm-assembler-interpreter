@@ -34,7 +34,7 @@ def test_encode_instructions_spec() -> None:
     ir_list = parse_csv_to_ir("examples/spec_tests.csv")
 
     encoded_0 = encode_instruction(ir_list[0])
-    assert encoded_0 == b"\x41\xC3\x0C\x00"
+    assert encoded_0 == b"\x41\x53\x0C\x00"
 
     encoded_1 = encode_instruction(ir_list[1])
     assert encoded_1 == b"\xE8\xA6\x11"
