@@ -1,7 +1,7 @@
 """Interpreter module for UVM variant 22."""
 
 import sys
-import xml.etree.ElementTree as ET
+import xml.etree.ElementTree as etree
 from typing import List, Tuple
 
 OP_LOAD_CONST = 65
@@ -27,16 +27,24 @@ MASK_MEM = 0x3FFF
 NUM_REGS = 8
 MEM_SIZE = 1024
 
+ZERO_VALUE = 0
+HALT_OPCODE = 0
+MIN_CLI_ARGS = 3
+WORD_BYTES = 4
+DUMP_PADDING = 100
+
 
 def init_uvm() -> Tuple[List[int], bytearray]:
     """Initialize registers and memory for UVM."""
-    regs = [0] * NUM_REGS
+    regs = [ZERO_VALUE] * NUM_REGS
     memory = bytearray(MEM_SIZE)
     return regs, memory
 
 
-def decode_instruction(memory: bytearray, pc: int) -> Tuple[int, int, List[int]]:
-    """Decode instruction at pc, return (opcode, inst_length, parsed_fields)."""
+def decode_instruction(
+    memory: bytearray, pc: int
+) -> Tuple[int, int, List[int]]:
+    """Decode instruction at pc into (opcode, length, fields)."""
     opcode = memory[pc]
     if opcode == OP_LOAD_CONST:
         val = int.from_bytes(
@@ -87,7 +95,7 @@ def execute_read_mem(
     offset_d = fields[2]
     addr = regs[reg_c] + offset_d
     regs[reg_b] = int.from_bytes(
-        memory[addr : addr + 4], byteorder="little", signed=True
+        memory[addr : addr + WORD_BYTES], byteorder="little", signed=True
     )
 
 
@@ -98,8 +106,8 @@ def execute_write_mem(
     reg_b = fields[0]
     mem_c = fields[1]
     val = regs[reg_b]
-    memory[mem_c : mem_c + 4] = val.to_bytes(
-        4, byteorder="little", signed=True
+    memory[mem_c : mem_c + WORD_BYTES] = val.to_bytes(
+        WORD_BYTES, byteorder="little", signed=True
     )
 
 
@@ -112,19 +120,19 @@ def execute_ashr(
     offset_d = fields[2]
     addr = regs[reg_b] + offset_d
     shift_val = int.from_bytes(
-        memory[addr : addr + 4], byteorder="little", signed=True
+        memory[addr : addr + WORD_BYTES], byteorder="little", signed=True
     )
     operand = regs[reg_c]
-    if shift_val < 0:
-        shift_val = 0
+    if shift_val < ZERO_VALUE:
+        shift_val = ZERO_VALUE
     regs[reg_c] = operand >> shift_val
 
 
 def execute_step(
     regs: List[int], memory: bytearray, pc: int
 ) -> Tuple[int, bool]:
-    """Execute single UVM instruction at pc, return (new_pc, continue_flag)."""
-    if pc >= len(memory) or memory[pc] == 0:
+    """Execute single UVM instruction at pc."""
+    if pc >= len(memory) or memory[pc] == HALT_OPCODE:
         return pc, False
     opcode, inst_len, fields = decode_instruction(memory, pc)
     if opcode == OP_LOAD_CONST:
@@ -143,7 +151,7 @@ def execute_step(
 def run_interpreter(memory: bytearray) -> List[int]:
     """Run full interpreter loop until program end."""
     regs, _ = init_uvm()
-    pc = 0
+    pc = ZERO_VALUE
     running = True
     while running:
         pc, running = execute_step(regs, memory, pc)
@@ -154,18 +162,18 @@ def save_memory_xml(
     memory: bytearray, output_path: str, start_addr: int, end_addr: int
 ) -> None:
     """Save memory range dump into XML format."""
-    root = ET.Element("memory_dump")
+    root = etree.Element("memory_dump")
     for addr in range(start_addr, min(end_addr, len(memory))):
-        cell_elem = ET.SubElement(root, "cell")
+        cell_elem = etree.SubElement(root, "cell")
         cell_elem.set("address", str(addr))
         cell_elem.text = f"0x{memory[addr]:02X}"
-    tree = ET.ElementTree(root)
+    tree = etree.ElementTree(root)
     tree.write(output_path, encoding="utf-8", xml_declaration=True)
 
 
 def main() -> None:
     """Main CLI entrypoint for interpreter."""
-    if len(sys.argv) < 3:
+    if len(sys.argv) < MIN_CLI_ARGS:
         print("Usage: python interpreter.py <program.bin> <memory.xml>")
         sys.exit(1)
     bin_path = sys.argv[1]
@@ -173,9 +181,11 @@ def main() -> None:
     with open(bin_path, mode="rb") as file_obj:
         binary_code = file_obj.read()
     _, memory = init_uvm()
-    memory[:len(binary_code)] = binary_code
+    memory[: len(binary_code)] = binary_code
     run_interpreter(memory)
-    save_memory_xml(memory, xml_path, 0, len(binary_code) + 100)
+    save_memory_xml(
+        memory, xml_path, ZERO_VALUE, len(binary_code) + DUMP_PADDING
+    )
     print(f"Executed program from {bin_path}, memory dumped to {xml_path}")
 
 

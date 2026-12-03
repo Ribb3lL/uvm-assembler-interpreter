@@ -1,31 +1,36 @@
 """Tests for assembler module Stage 1 & Stage 2."""
 
 from src.assembler import (
-    parse_csv_to_ir,
-    get_opcode,
+    OP_ASHR,
+    OP_LOAD_CONST,
+    OP_READ_MEM,
+    OP_WRITE_MEM,
     encode_instruction,
-    assemble_program,
+    get_opcode,
+    parse_csv_to_ir,
 )
+
+SPEC_INSTRUCTIONS_COUNT = 4
 
 
 def test_get_opcode() -> None:
     """Test correct opcode mapping."""
-    assert get_opcode("load_const") == 65
-    assert get_opcode("read_mem") == 232
-    assert get_opcode("write_mem") == 244
-    assert get_opcode("ashr") == 47
+    assert get_opcode("load_const") == OP_LOAD_CONST
+    assert get_opcode("read_mem") == OP_READ_MEM
+    assert get_opcode("write_mem") == OP_WRITE_MEM
+    assert get_opcode("ashr") == OP_ASHR
 
 
 def test_parse_csv_to_ir() -> None:
     """Test parsing spec tests CSV into intermediate representation."""
     ir_list = parse_csv_to_ir("examples/spec_tests.csv")
-    assert len(ir_list) == 4
+    assert len(ir_list) == SPEC_INSTRUCTIONS_COUNT
     assert ir_list[0]["mnemonic"] == "load_const"
-    assert ir_list[0]["opcode"] == 65
+    assert ir_list[0]["opcode"] == OP_LOAD_CONST
     assert ir_list[0]["args"] == [3, 394]
 
     assert ir_list[1]["mnemonic"] == "read_mem"
-    assert ir_list[1]["opcode"] == 232
+    assert ir_list[1]["opcode"] == OP_READ_MEM
     assert ir_list[1]["args"] == [6, 4, 70]
 
 

@@ -23,6 +23,8 @@ SHIFT_REG_B = 8
 SHIFT_REG_C = 11
 SHIFT_OFFSET_D = 14
 
+MIN_CLI_ARGS = 3
+
 
 def get_opcode(mnemonic: str) -> int:
     """Return opcode integer for given mnemonic string."""
@@ -136,7 +138,7 @@ def assemble_program(ir_list: List[Dict[str, Any]]) -> bytes:
 
 def main() -> None:
     """Main CLI entrypoint for assembler."""
-    if len(sys.argv) < 3:
+    if len(sys.argv) < MIN_CLI_ARGS:
         print("Usage: python assembler.py <input.csv> <output.bin> [--test]")
         sys.exit(1)
     input_path = sys.argv[1]
